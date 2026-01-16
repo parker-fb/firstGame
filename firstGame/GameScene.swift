@@ -14,6 +14,7 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
     let cam = SKCameraNode()
     var scoreLabel: SKLabelNode!
     var score = 0
+    var removedArray: [SKSpriteNode] = []
     
     override func didMove(to view: SKView) {
         
@@ -39,11 +40,13 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
         
         
         if contact.bodyA.node?.name == "coin" && contact.bodyB.node?.name == "character"{
+            removedArray.append(contact.bodyA.node as! SKSpriteNode)
             contact.bodyA.node?.removeFromParent()
             score += 1
             scoreLabel.text = "\(score)"
         }
         if contact.bodyB.node?.name == "coin" && contact.bodyA.node?.name == "character"{
+            removedArray.append(contact.bodyB.node as! SKSpriteNode)
             contact.bodyB.node?.removeFromParent()
             score += 1
             scoreLabel.text = "\(score)"
@@ -56,6 +59,8 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
         jump()
         
     }
+    
+    
     
     func jump(){
             character.physicsBody?.velocity.dy = 550
@@ -74,6 +79,13 @@ class GameScene: SKScene, SKPhysicsContactDelegate {
         score = 0
         scoreLabel.text = "\(score)"
         //contact.bodyA.node?.addChild(body)
+        
+        for child in removedArray{
+            self.addChild(child)
+        }
+        
+        removedArray.removeAll()
+        
         character.run(respawn)
     }
     
